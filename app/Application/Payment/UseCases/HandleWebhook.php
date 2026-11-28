@@ -7,19 +7,30 @@ class HandleWebhook
 {
     public function processWebhook($webhookDTO)
     {
-        $hashexist = Str::of($webhookDTO->url)->contains('#');
-        if($hashexist){
+        $lines = preg_split('/\R/', trim($webhookDTO->url), -1, PREG_SPLIT_NO_EMPTY);
+
+        $transactions = [];
+
+        foreach ($lines as $line) {
+            $transactions[] = $this->parseLine(trim($line));
+        }
+
+        return $transactions;
+    }
+
+    private function parseLine($line)
+    {
+        if (Str::contains($line, '#')) {
             return [
                 'bank' => 'PayTech',
-                'data' => $this->handlePayTechWebhook($webhookDTO->url)
+                'data' => $this->handlePayTechWebhook($line),
             ];
         }
-        else{
-            return [
-                'bank' => 'Acme',
-                'data' => $this->handleAcmeWebhook($webhookDTO->url)
-            ];
-        }
+
+        return [
+            'bank' => 'Acme',
+            'data' => $this->handleAcmeWebhook($line),
+        ];
     }
     public function handleAcmeWebhook($url)
     {
