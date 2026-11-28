@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Application\Payment\UseCases;
+use Illuminate\Support\Str;
+
+class HandleWebhook 
+{
+    public function processWebhook($webhookDTO)
+    {
+        $hashexist = Str::of($webhookDTO->url)->contains('#');
+        if($hashexist){
+            return [
+                'bank' => 'PayTech',
+                'data' => $this->handlePayTechWebhook($webhookDTO->url)
+            ];
+        }
+        else{
+            return [
+                'bank' => 'Acme',
+                'data' => $this->handleAcmeWebhook($webhookDTO->url)
+            ];
+        }
+    }
+    public function handleAcmeWebhook($url)
+    {
+        $date = $this->handleDate($url);
+        $amount = $this->handleAmount($url);
+        $reference = $this->handleReference($url);
+        return [
+            'date' => $date,
+            'amount' => $amount,
+            'reference' => $reference
+        ];
+    }
+    public function handlePayTechWebhook($url)
+    {
+        $date = $this->handleDate($url);
+        $amount = $this->handleAmount($url);
+        $reference = $this->handleReference($url);
+        $metaData = $this->handleMetaData($url);
+
+        return [
+            'date' => $date,
+            'amount' => $amount,
+            'reference' => $reference,
+            'meta_data' => $metaData
+        ];
+    }
+    public function handleDate($url)
+    {
+        // extract the date from the webhook
+        return Str::contains($url, '#')
+            ? substr($url, 0, 8)
+            : substr($url, -8);
+    }
+    public function handleAmount($url)
+    {
+        // extract the amount pos from the webhook and then minus it from the index of the date
+        $pos = strpos($url, '#', 8);
+        if ($pos === false) {
+            return Str::of($url)->before('//');
+        }
+        $amount = substr($url, 8, $pos - 8);
+        return $amount;
+    }
+    public function handleReference($url)
+    {
+        //exctract the reference from the webhook by using the between
+        $seperator = Str::contains($url, '#') ? '#' : '//'; 
+        $reference = Str::of($url)->between($seperator,$seperator);
+        return $reference;
+    }
+    public function handleMetaData($url)
+    {
+        // extract the meta data from the webhook by using the after
+        $metaData = Str::of($url)->afterLast('#');
+        $parts = explode('/', $metaData);
+        $result = [];
+        foreach (array_chunk($parts, 2) as $key => $chunk) {
+            $result[$chunk[0]] = $chunk[1];
+        }
+        return $result;
+    }
+}
+    
