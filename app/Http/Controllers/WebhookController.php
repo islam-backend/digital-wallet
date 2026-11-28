@@ -5,6 +5,7 @@ use App\Application\Payment\DTOs\WebhookDTO;
 use App\Application\Payment\UseCases\HandleWebhook;
 use App\Http\Requests\ValidateWebhook;
 use App\Application\Payment\Traits\ResponseApiTrait;
+use App\Jobs\ProcessWebhook;
 
 class WebhookController
 {
@@ -15,15 +16,27 @@ class WebhookController
         $this->handleWebhook = $handleWebhook;
     }
 
-    public function handleWebhook(ValidateWebhook $request)
+    public function receiveWebhook(ValidateWebhook $request)
     {
-        $webhookDTO = new WebhookDTO($request->input('webhook_url'));
-
-        $webhookData = $this->handleWebhook->processWebhook($webhookDTO);
+        $webhookId = $this->handleWebhook->receiveWebhook(WebhookDTO::fromRequest($request));
 
         return $this->successResponse(
-            $webhookData,
-            'Webhook processed successfully'
+            [
+                'id' => $webhookId
+            ],
+            'Webhook received',
+            202
+        );
+    }
+
+    public function getwebhookById($id)
+    {
+        $webhook = $this->handleWebhook->getWebhookById($id);
+
+        return $this->successResponse(
+            WebhookDTO::toResponse($webhook),
+            'Webhook retrieved successfully',
+            200
         );
     }
 }

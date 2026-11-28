@@ -1,11 +1,38 @@
 <?php
 
 namespace App\Application\Payment\UseCases;
+
 use Illuminate\Support\Str;
+use App\Infrastructure\Payment\Database\Repositories\WebhookRepository;
+use App\Application\Payment\DTOs\WebhookDTO;
+use App\Jobs\ProcessWebhook;
 
 class HandleWebhook 
 {
-    public function processWebhook($webhookDTO)
+    public function __construct(WebhookRepository $webhookRepository)
+    {
+        $this->webhookRepository = $webhookRepository;
+    }
+    public function receiveWebhook($webhookDTO)
+    {
+        $webhookId = $this->webhookRepository->saveWebhook($webhookDTO);
+        ProcessWebhook::dispatch($webhookId, $webhookDTO->url);
+
+        return $webhookId;
+    }
+
+    public function processWebhook($id, $body)
+    {
+        $transactions = $this->parseWebhook(new WebhookDTO($body));
+        $this->webhookRepository->markAsProcessed($id);
+    }
+
+    public function getWebhookById($id)
+    {
+        return $this->webhookRepository->getWebhookById($id);
+    }
+
+    private function parseWebhook($webhookDTO)
     {
         $lines = preg_split('/\R/', trim($webhookDTO->url), -1, PREG_SPLIT_NO_EMPTY);
 
