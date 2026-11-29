@@ -18,11 +18,11 @@ class WebhookController
 
     public function receiveWebhook(ValidateWebhook $request)
     {
-        $webhookId = $this->handleWebhook->receiveWebhook(WebhookDTO::fromRequest($request));
+        $webhookIds = $this->handleWebhook->receiveWebhook(WebhookDTO::fromRequest($request));
 
         return $this->successResponse(
             [
-                'id' => $webhookId
+                'ids' => $webhookIds
             ],
             'Webhook received',
             202

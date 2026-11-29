@@ -15,7 +15,7 @@ class ProcessWebhook implements ShouldQueue
      * Create a new job instance.
      */
     public function __construct(
-        public int $webhookId,
+        public array $webhookIds,
         public string $body
     ) {}
 
@@ -24,6 +24,6 @@ class ProcessWebhook implements ShouldQueue
      */
     public function handle(HandleWebhook $handleWebhook): void
     {
-        $handleWebhook->processWebhook($this->webhookId, $this->body);
+        $handleWebhook->processWebhook($this->webhookIds, $this->body);
     }
 }

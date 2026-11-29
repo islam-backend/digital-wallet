@@ -18,7 +18,7 @@ return new class extends Migration
             $table->float('amount', 10, 2);
             $table->string('reference');
             $table->json('meta_data')->nullable();  
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
             $table->timestamps();
         });
     }

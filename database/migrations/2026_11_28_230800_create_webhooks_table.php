@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('webhooks', function (Blueprint $table) {
             $table->id();
-            $table->longText('body');
+            $table->foreignId('transaction_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('status')->default('pending');
             $table->text('error')->nullable();
             $table->timestamp('processed_at')->nullable();

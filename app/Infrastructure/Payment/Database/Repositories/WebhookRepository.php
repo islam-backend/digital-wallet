@@ -6,27 +6,33 @@ use App\Models\Webhook;
 
 class WebhookRepository 
 {
-    public function saveWebhook($webhookData)
+    public function saveWebhook($webhookCount,$lines)
     {
-        $webhook = new Webhook();
-        $webhook->body = json_encode($webhookData);
-        $webhook->status = 'pending';
-        $webhook->save();
+        for ($i = 0; $i < $webhookCount; $i++) {
+            $webhook = new Webhook();
+            $webhook->status = 'pending';
+            $webhook->save();
+            $webhookIds[] = $webhook->id;
+        }
 
-        return $webhook->id;
+        return $webhookIds;
     }
 
     public function getWebhookById($id)
     {
         return Webhook::find($id);
     }
-    public function markAsProcessed($id)
+    public function markAsProcessed($ids, $transactionIds)
     {
-        $webhook = Webhook::find($id);
-        if ($webhook) {
-            $webhook->status = 'processed';
-            $webhook->processed_at = now();
-            $webhook->save();
+        foreach ($ids as $index => $id) {
+            $webhook = Webhook::find($id);
+
+            if ($webhook) {
+                $webhook->status = 'processed';
+                $webhook->transaction_id = $transactionIds[$index] ?? null;
+                $webhook->processed_at = now();
+                $webhook->save();
+            }
         }
     }
 }

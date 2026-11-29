@@ -20,7 +20,14 @@ final readonly class WebhookDTO
     {
         return [
             'id' => $webhook->id,
-            'body' => json_decode($webhook->body)->url,
+            'transaction' => $webhook->transaction ? [
+                'id'        => $webhook->transaction->id,
+                'bank'      => $webhook->transaction->bank,
+                'amount'    => $webhook->transaction->amount,
+                'date'      => $webhook->transaction->date,
+                'reference' => $webhook->transaction->reference,
+                'meta_data' => $webhook->transaction->meta_data,
+            ] : null,
             'status' => $webhook->status,
             'error'=> $webhook->error,
             'processed_at' => $webhook->processed_at,

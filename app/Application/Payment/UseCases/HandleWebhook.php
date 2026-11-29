@@ -6,30 +6,54 @@ use Illuminate\Support\Str;
 use App\Infrastructure\Payment\Database\Repositories\WebhookRepository;
 use App\Application\Payment\DTOs\WebhookDTO;
 use App\Jobs\ProcessWebhook;
+use App\Infrastructure\Payment\Database\Repositories\TransactionRepository;
+use Illuminate\Support\Facades\DB;
 
 class HandleWebhook 
 {
-    public function __construct(WebhookRepository $webhookRepository)
+    public function __construct(
+        WebhookRepository $webhookRepository,
+        TransactionRepository $transactionRepository
+    )
     {
         $this->webhookRepository = $webhookRepository;
+        $this->transactionRepository = $transactionRepository;
     }
     public function receiveWebhook($webhookDTO)
     {
-        $webhookId = $this->webhookRepository->saveWebhook($webhookDTO);
-        ProcessWebhook::dispatch($webhookId, $webhookDTO->url);
+        $lines = $this->splitWebhookLines($webhookDTO);
+        $webhookCount = [
+            'count' => count($lines),
+            'lines' => $lines,
+        ];
+        
+        $webhookIds = $this->webhookRepository->saveWebhook($webhookCount['count'], $lines);
+        ProcessWebhook::dispatch($webhookIds, $webhookDTO->url);
 
-        return $webhookId;
+        return [$webhookIds];
     }
 
-    public function processWebhook($id, $body)
+    public function processWebhook($ids, $body)
     {
-        $transactions = $this->parseWebhook(new WebhookDTO($body));
-        $this->webhookRepository->markAsProcessed($id);
+        try{
+            DB::beginTransaction();
+            $transactions = $this->parseWebhook(new WebhookDTO($body));
+            $transactionsId = $this->transactionRepository->saveTransactions($transactions);
+            $this->webhookRepository->markAsProcessed($ids, $transactionsId);
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     public function getWebhookById($id)
     {
         return $this->webhookRepository->getWebhookById($id);
+    }
+    private function splitWebhookLines($webhookDTO): array
+    {
+        return preg_split('/\R/', trim($webhookDTO->url), -1, PREG_SPLIT_NO_EMPTY);
     }
 
     private function parseWebhook($webhookDTO)
@@ -41,6 +65,7 @@ class HandleWebhook
         foreach ($lines as $line) {
             $transactions[] = $this->parseLine(trim($line));
         }
+        
 
         return $transactions;
     }
