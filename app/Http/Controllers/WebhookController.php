@@ -39,4 +39,14 @@ class WebhookController
             200
         );
     }
+    public function getwebhooks()
+    {
+        $webhooks = $this->handleWebhook->getWebhooks();
+
+        return $this->successResponse(
+            WebhookDTO::toResponseCollection($webhooks),
+            'Webhooks retrieved successfully',
+            200
+        );
+    }
 }

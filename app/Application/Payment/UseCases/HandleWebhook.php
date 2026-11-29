@@ -47,6 +47,11 @@ class HandleWebhook
         }
     }
 
+    public function getWebhooks()
+    {
+        return $this->webhookRepository->getWebhooks();
+    }
+
     public function getWebhookById($id)
     {
         return $this->webhookRepository->getWebhookById($id);

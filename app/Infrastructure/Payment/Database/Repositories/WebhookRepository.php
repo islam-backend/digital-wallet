@@ -35,4 +35,8 @@ class WebhookRepository
             }
         }
     }
+    public function getWebhooks()
+    {
+        return Webhook::with('transaction')->where('transaction_id', '!=', null)->get();
+    }
 }

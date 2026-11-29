@@ -13,6 +13,13 @@ class TransactionRepository
         foreach ($transactions as $transaction) {
             $data = $transaction['data'];
 
+            $existingTransaction = $this->getTransactionsByReference([$data['reference']]);
+
+            if ($existingTransaction) {
+                $ids[] = $existingTransaction->id;
+                continue;
+            }
+
             $ids[] = Transaction::create([
                 'bank'      => $transaction['bank'],
                 'date'      => $data['date'],
@@ -29,5 +36,13 @@ class TransactionRepository
     public function getTransactionById($id)
     {
         return Transaction::find($id);
+    }
+    public function getTransactionsByReference(array $references)
+    {
+        return Transaction::where('reference', $references)->first();
+    }
+    public function getTransactions()
+    {
+        return Transaction::get();
     }
 }

@@ -36,4 +36,11 @@ final readonly class WebhookDTO
         ];
     }
 
+    public static function toResponseCollection($webhooks): array
+    {
+        return $webhooks->map(function ($webhook) {
+            return self::toResponse($webhook);
+        })->toArray();
+    }
+
 }
