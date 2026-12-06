@@ -20,7 +20,7 @@ class WebhookRepository
 
     public function getWebhookById($id)
     {
-        return Webhook::find($id);
+        return Webhook::with('transaction')->find($id);
     }
     public function markAsProcessed($ids, $transactionIds)
     {

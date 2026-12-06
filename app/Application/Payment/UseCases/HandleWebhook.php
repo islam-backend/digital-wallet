@@ -149,5 +149,11 @@ class HandleWebhook
         }
         return $result;
     }
+
+    public function generateXml($webhookId)
+    {
+        $webhook = $this->webhookRepository->getWebhookById($webhookId);
+        return $webhook;
+    }
 }
     

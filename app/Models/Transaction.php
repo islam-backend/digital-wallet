@@ -19,7 +19,9 @@ class Transaction extends Model
         'user_id',
     ];
     public function webhook(): HasOne
-{
-    return $this->hasOne(Webhook::class);
-}
+    {
+        return $this->hasOne(Webhook::class);
+    }
+
+    protected $casts = ['meta_data' => 'array'];
 }

@@ -49,4 +49,12 @@ class WebhookController
             200
         );
     }
+    public function generateXml($webhookId)
+    {
+        $webhookData = $this->handleWebhook->generateXml($webhookId);
+
+        return view('xml', [
+            'webhookData' => $webhookData
+        ]);
+    }
 }
