@@ -34,6 +34,7 @@ client's transactions list.
 ## Sending Money
 
 - you should build the XML accordingly.
+- communication with the bank or tracking the transfer in the database (out of scope)
 - XML sample
 ``` 
 <?xml version="1.0" encoding="utf-8"?>
