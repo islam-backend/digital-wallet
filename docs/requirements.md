@@ -86,3 +86,4 @@ client's transactions list.
 ### 3 questions to business:
 - how can i know the client id from the webhook as you want to attach the transaction to the client 
 - how can i get fields like bankCode, payment type, charge details
+- how can i know the bank type 
