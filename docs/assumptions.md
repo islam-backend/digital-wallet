@@ -66,7 +66,8 @@
 - **Brief says:** shows key/value pairs separated by "/", but doesn't say a value can't contain "/".
 - **Risk if wrong:** will save a wrong data
 
-## Findings
-- F1: transactions are not attached to any client.
-- F2: the app has no way to pause webhook processing without losing incoming webhooks.
-- F3: there is no endpoint that takes a transfer request for Sending Money.
+### A12: Transactions are not attached to a client yet
+- **Type:** ASSUMED
+- **Code did:** saves every transaction with no client (user_id is null).
+- **Brief says:** the transaction should be attached to the client, but doesn't say what in the bank line identifies the client.
+- **Risk if wrong:** transactions exist but no client can see them. Waits on business question 1.

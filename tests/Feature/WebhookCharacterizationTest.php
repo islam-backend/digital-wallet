@@ -22,7 +22,7 @@ it('stores paytech webhook from the brief', function () {
     $response->assertSuccessful();
 
     $this->assertDatabaseHas('transactions', [
-        'bank' => 'Paytech',
+        'bank' => 'PayTech',
         'reference' => '202506159000001',
         'date' => '2025-06-15',
         'amount' => '156.50',
@@ -47,7 +47,7 @@ it('paytech with no key value pairs', function () {
     $response->assertSuccessful();
 
     $this->assertDatabaseHas('transactions', [
-        'bank' => 'Paytech',
+        'bank' => 'PayTech',
         'reference' => '202506159000001',
         'date' => '2025-06-15',
         'amount' => '156.50',

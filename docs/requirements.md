@@ -21,7 +21,7 @@ client's transactions list.
     - PayTech Bank: 20250615156,50#202506159000001#note/debt payment march/internal_reference/A462JE81
     - Acme Bank: 156,50//202506159000001//20250615
 - FR7: system save the original request (Assumed)
-- FR8: save the money in decimal (ASSUMED)
+- FR8: save the money in integer (ASSUMED)
 
 # Non-Functional Requirements
 - NFR1: system should be able to parse a webhook with 1000 transactions with acceptable (2 seconds (ASSUMED)) performance (GIVEN)
