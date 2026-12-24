@@ -1,8 +1,8 @@
 # Traceability — Week 1 (Digital Wallet)
 
-Branch: week-01
-Tests: tests/Feature/WebhookCharacterizationTest.php
-Status: PASS / FAIL / NO TEST
+- Branch: week-01
+- Tests: tests/Feature/WebhookCharacterizationTest.php
+- Status: PASS / FAIL / NO TEST
 
 ## Receive Money
 
