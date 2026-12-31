@@ -24,7 +24,7 @@ class AcmeParser implements ParserInterface
                 $rejectedLines[] = new RejectedLine(RejectionReason::MalformedLine, $lineNumber);
                 continue;
             }
-            $date = \DateTimeImmutable::createFromFormat('Ymd', $components[2]);
+            $date = \DateTimeImmutable::createFromFormat('!Ymd', $components[2]);
 
 
             if($date === false || $date->format('Ymd') !== $components[2]) {

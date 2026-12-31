@@ -11,7 +11,7 @@ final readonly class ParsedTransaction
         public Money $money,
         public \DateTimeImmutable $dateTime,
         public BankType $bankType,
-        public ?string $notes = null
+        public ?array $notes = null
     )
     {
         if (trim($this->reference) === '') {
